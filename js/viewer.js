@@ -60,10 +60,6 @@ async function boot() {
       width: card.width, height: card.height, image: card.toDataURL('image/jpeg', 0.9), canvas: card,
     });
   }
-  const real = state.targets.filter((t) => !t.demo).length;
-  $('st-targets').textContent = real
-    ? `${real} saved photo${real > 1 ? 's' : ''} ready${test.length ? ` (${test.length} test on this device)` : ''}`
-    : 'No saved photos yet: the demo card is loaded so you can try it.';
   renderThumbs();
 
   let cv;
@@ -342,7 +338,7 @@ function showCard() {
   const c = drawDemoCard(1200);
   document.body.appendChild(c);
   const p = document.createElement('p');
-  p.textContent = 'Open the AR camera with "Try the demo card" on your phone and point it at this card.';
+  p.textContent = 'Open the AR camera at this site address followed by ?demo on your phone and point it at this card.';
   document.body.appendChild(p);
 }
 

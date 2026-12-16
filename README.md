@@ -35,7 +35,7 @@ You need **Python 3** on your computer (macOS and Linux usually have it; on Wind
 5. Tap **Open AR camera** → **Start AR camera**, allow the camera, and point it at the photo
    (shown on your computer screen or printed).
 
-**No photo yet?** Open `https://<address>/?card` on your computer to show the demo card, and
+**No photo yet?** The home page has no demo links, but you can still type the addresses: open `https://<address>/?card` on your computer to show the demo card, and
 `https://<address>/?demo` on your phone to scan it.
 
 **Phone can't reach the address?** Check both are on the same Wi-Fi (not a guest network),
