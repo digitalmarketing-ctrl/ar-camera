@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0f19">
+  <title>AR Camera</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2224%22 fill=%22%238b5cf6%22/%3E%3Ccircle cx=%2250%22 cy=%2252%22 r=%2222%22 fill=%22none%22 stroke=%22white%22 stroke-width=%228%22/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body class="viewer">
+  <div id="stage">
+    <video id="cam" playsinline webkit-playsinline muted autoplay></video>
+    <img id="still" alt="" hidden>
+    <div id="overlays"></div>
+    <div id="reticle">
+      <div class="frame"><i></i><i></i><i></i><i></i><div class="scan"></div></div>
+      <div class="hint" id="hint">Point your camera at a saved photo</div>
+    </div>
+  </div>
+
+  <div class="hud-top">
+    <span class="pill" id="status"><span class="dot"></span><span id="status-text">Starting…</span></span>
+  </div>
+
+  <div class="hud-bottom" id="controls" hidden>
+    <button id="btn-photos" type="button">Photos</button>
+    <button id="btn-sound" type="button">Sound off</button>
+    <button id="btn-snap" type="button">Take photo instead</button>
+  </div>
+  <input type="file" id="snap-input" accept="image/*" capture="environment" hidden>
+
+  <section class="sheet" id="start-sheet">
+    <div class="brand" style="font-size:20px">AR <b>Camera</b></div>
+    <h1>Bring photos to life</h1>
+    <p class="muted">Point your phone at one of the saved photos and its video plays right on top of it.</p>
+    <ul class="status-list">
+      <li id="st-targets">Loading saved photos…</li>
+      <li id="st-engine">Loading vision engine (about 10 MB, once)…</li>
+    </ul>
+    <button class="btn-primary" id="btn-start" type="button" disabled>Please wait…</button>
+    <div class="links">
+      <a href="?demo">Try the demo card</a>
+      <a href="?card" target="_blank">Show demo card</a>
+    </div>
+  </section>
+
+  <section class="drawer" id="photos-drawer" hidden>
+    <header><strong>Photos you can scan</strong><button class="btn-small" id="btn-close-photos" type="button">Close</button></header>
+    <div class="thumbs" id="thumbs"></div>
+  </section>
+
+  <div id="toast"></div>
+  <script type="module" src="js/viewer.js"></script>
+</body>
+</html>

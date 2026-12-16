@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0f19">
+  <meta name="robots" content="noindex">
+  <title>AR Camera · Admin</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2224%22 fill=%22%238b5cf6%22/%3E%3Ccircle cx=%2250%22 cy=%2252%22 r=%2222%22 fill=%22none%22 stroke=%22white%22 stroke-width=%228%22/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body class="admin">
+  <div class="wrap">
+    <div class="topbar">
+      <div><div class="brand" style="font-size:20px">AR <b>Camera</b> <span class="muted small">Admin</span></div><div class="muted small" id="who"></div></div>
+      <div class="row" style="flex:0 0 auto">
+        <a class="btn btn-small" href="index.html">Open AR camera</a>
+        <button class="btn-small" id="btn-signout" type="button" hidden>Log out</button>
+      </div>
+    </div>
+
+    <!-- Admin login -->
+    <section class="panel" id="gate" hidden style="max-width:420px;margin:8vh auto 0">
+      <h2>Admin login</h2>
+      <form id="gate-form" autocomplete="on">
+        <label class="field">Username<input type="text" id="in-user" autocomplete="username" autocapitalize="off" spellcheck="false"></label>
+        <label class="field">Password<input type="password" id="in-pass" autocomplete="current-password"></label>
+        <label class="check"><input type="checkbox" id="in-remember" checked> Keep me logged in on this device</label>
+        <button class="btn-primary" id="btn-login" type="submit" style="width:100%">Log in</button>
+      </form>
+      <div class="note bad" id="gate-error" hidden></div>
+    </section>
+
+    <div id="app" hidden>
+    <div class="tabs" role="tablist">
+      <button type="button" id="tab-github" role="tab">Publish to GitHub</button>
+      <button type="button" id="tab-test" role="tab">Test on this device</button>
+    </div>
+    <p class="muted small" id="mode-help"></p>
+
+    <!-- Connect GitHub (one time) -->
+    <section class="panel" id="signin" hidden>
+      <h2>Connect your GitHub repository (one time)</h2>
+      <p class="muted small">Paste a GitHub access token that can change only this site's repository.
+        <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Create a token</a>
+        (Repository access: only this repository · Permissions: Contents → Read and write).
+        The token is saved in the repository encrypted with your admin password, so after this you only need your username and password.</p>
+      <div class="grid2">
+        <label class="field">GitHub user or organisation<input type="text" id="in-owner" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+        <label class="field">Repository name<input type="text" id="in-repo" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+      </div>
+      <label class="field">Branch <span class="muted">(the one GitHub Pages publishes)</span><input type="text" id="in-branch" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+      <label class="field">Access token<input type="password" id="in-token" autocomplete="off" placeholder="github_pat_…"></label>
+      <label class="field" id="pass-for-connect">Your admin password<input type="password" id="in-pass-connect" autocomplete="current-password"></label>
+      <button class="btn-primary" id="btn-signin" type="button" style="width:100%">Connect</button>
+      <div class="note bad" id="signin-error" hidden></div>
+    </section>
+
+    <!-- Add a pair -->
+    <section class="panel" id="add" hidden>
+      <h2>Add a photo and its video</h2>
+      <p class="muted small">The photo is what the camera recognises. Use the same picture you will print or display.</p>
+      <label class="field">Name<input type="text" id="in-title" placeholder="e.g. Wedding card" maxlength="80"></label>
+      <div class="grid2">
+        <div>
+          <label class="pick" id="pick-photo">
+            <input type="file" id="in-photo" accept="image/*">
+            <span id="photo-empty"><strong>Choose photo</strong><br><span class="muted small">JPG, PNG or WEBP, detailed pictures work best</span></span>
+            <img id="photo-preview" alt="" hidden>
+          </label>
+          <div class="note" id="photo-note" hidden></div>
+        </div>
+        <div>
+          <label class="pick" id="pick-video">
+            <input type="file" id="in-video" accept="video/*">
+            <span id="video-empty"><strong>Choose video</strong><br><span class="muted small">MP4 (H.264) plays on every phone</span></span>
+            <video id="video-preview" playsinline muted controls hidden></video>
+          </label>
+          <div class="note" id="video-note" hidden></div>
+        </div>
+      </div>
+      <button class="btn-primary" id="btn-save" type="button" style="width:100%;margin-top:14px" disabled>Save</button>
+      <div id="save-progress" hidden>
+        <div class="progress"><div id="save-bar"></div></div>
+        <p class="small muted" id="save-stage" style="margin:6px 0 0"></p>
+      </div>
+    </section>
+
+    <!-- Saved pairs -->
+    <section class="panel" id="saved" hidden>
+      <div class="row" style="justify-content:space-between">
+        <h2 id="saved-title" style="flex:0 1 auto">Saved</h2>
+        <button class="btn-small" id="btn-refresh" type="button" style="flex:0 0 auto">Refresh</button>
+      </div>
+      <p class="muted small" id="saved-help"></p>
+      <div class="items" id="items"></div>
+    </section>
+
+    <!-- Account -->
+    <section class="panel">
+      <h2>Account</h2>
+      <p class="muted small" id="connected-as"></p>
+      <details>
+        <summary style="cursor:pointer;font-weight:600">Change admin username or password</summary>
+        <label class="field">Current password<input type="password" id="in-cur-pass" autocomplete="current-password"></label>
+        <label class="field">New username <span class="muted">(leave empty to keep it)</span><input type="text" id="in-new-user" autocomplete="username" autocapitalize="off" spellcheck="false"></label>
+        <label class="field">New password <span class="muted">(at least 10 characters)</span><input type="password" id="in-new-pass" autocomplete="new-password"></label>
+        <label class="field">New password again<input type="password" id="in-new-pass2" autocomplete="new-password"></label>
+        <button id="btn-change" type="button" style="width:100%">Change login</button>
+        <div class="note" id="change-msg" hidden></div>
+      </details>
+    </section>
+    </div>
+  </div>
+  <div id="toast"></div>
+  <script type="module" src="js/admin.js"></script>
+</body>
+</html>
