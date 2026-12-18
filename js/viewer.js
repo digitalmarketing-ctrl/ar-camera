@@ -18,7 +18,8 @@ const state = {
   active: null,      // target currently shown
   corners: null,     // smoothed corners in source pixels
   lost: 0,
-  soundOn: false,
+  soundOn: true,      // videos play with sound by default
+  soundBlocked: false, // the browser refused sound until the next tap
   still: null,       // {img, w, h} when showing a snapped photo instead of the live camera
   overlays: new Map(),
 };
@@ -112,8 +113,25 @@ async function getStream() {
   throw last;
 }
 
+// Browsers only allow a video to play with sound after the user taps. The "Start AR camera" tap
+// is that tap: touching every overlay video now (play + immediate pause) lets each one play with
+// sound later, when its photo is found. Must run before any await, while the tap still counts.
+function unlockSound() {
+  state.targets.forEach((t) => {
+    const el = overlayFor(t);
+    if (t.demo) return;
+    el.muted = !state.soundOn;
+    try {
+      const p = el.play();
+      el.pause();
+      if (p && p.catch) p.catch(() => {});
+    } catch (_) { /* ignore */ }
+  });
+}
+
 async function startCamera() {
   $('btn-start').disabled = true;
+  unlockSound();
   if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
     return cameraUnavailable(window.isSecureContext
       ? 'This browser cannot open a live camera here (in-app browsers often block it). Open the page in Chrome or Safari, or take a photo instead.'
@@ -231,9 +249,10 @@ function showTarget(t) {
   const p = el.play();
   if (p && p.catch) {
     p.catch(() => {
-      // Browsers refuse sound without a tap: fall back to muted playback.
+      if (el.muted) return;
+      // The browser refused sound without a fresh tap: play muted for now and ask for one tap.
       el.muted = true;
-      state.soundOn = false;
+      state.soundBlocked = true;
       updateSoundButton();
       el.play().catch(() => {});
     });
@@ -263,7 +282,7 @@ function place(mw, mh) {
 }
 
 // ------------------------------------------------------------------ photo fallback
-$('btn-snap').onclick = () => $('snap-input').click();
+$('btn-snap').onclick = () => { unlockSound(); $('snap-input').click(); };
 $('snap-input').onchange = async (e) => {
   const file = e.target.files[0];
   e.target.value = '';
@@ -303,14 +322,23 @@ addEventListener('resize', () => {
 
 // ------------------------------------------------------------------ controls
 function updateSoundButton() {
-  $('btn-sound').textContent = state.soundOn ? 'Sound on' : 'Sound off';
+  const b = $('btn-sound');
+  b.textContent = state.soundBlocked ? 'Tap for sound' : state.soundOn ? 'Sound on' : 'Sound off';
+  b.classList.toggle('btn-primary', state.soundBlocked);
 }
-$('btn-sound').onclick = () => {
-  state.soundOn = !state.soundOn;
+function applySound() {
+  state.soundBlocked = false;
   state.overlays.forEach((el) => { el.muted = !state.soundOn; });
   if (state.active) state.overlays.get(state.active.id).play().catch(() => {});
   updateSoundButton();
+}
+$('btn-sound').onclick = (e) => {
+  e.stopPropagation();
+  state.soundOn = state.soundBlocked ? true : !state.soundOn;
+  applySound();
 };
+// If sound was blocked, any tap on the camera view turns it on.
+$('stage').addEventListener('pointerdown', () => { if (state.soundBlocked && state.soundOn) applySound(); });
 
 function renderThumbs() {
   $('thumbs').innerHTML = state.targets.map((t) => `
